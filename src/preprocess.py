@@ -70,8 +70,9 @@ POLA_JEJAK = [
     re.compile(r"\b(?:CNN\s*Indonesia|CNN|Kompas|Tempo)(?:\.com|\.co)?\b", re.IGNORECASE),
 
     # --- Dari pemeriksa fakta (hoaks) ---
-    # Format lama "Penjelasan & Fakta :" yang lolos dari pemotongan di M1 -> buang sampai akhir teks
-    re.compile(r"\bPenjelasan\s*(?:&\s*Fakta)?\s*:.*", re.IGNORECASE | re.DOTALL),
+    # "Penjelasan:", "Penjelasan & Fakta :", "Penjelasan Lengkap:" yang lolos dari pemotongan di M1
+    # -> buang sampai akhir teks (sesudahnya pasti bantahan dari pemeriksa fakta)
+    re.compile(r"\bPenjelasan\s*(?:&\s*Fakta|Lengkap)?\s*:.*", re.IGNORECASE | re.DOTALL),
     # Catatan terjemahan yang ditambahkan pemeriksa fakta, bukan bagian dari hoaksnya.
     # Kurung "( )" / "[ ]" dan titik dua ":" di sekitarnya nggak perlu ditulis di pola,
     # karena nanti ikut terbuang di langkah "buang tanda baca". Pola yang pendek = lebih cepat.
@@ -80,8 +81,38 @@ POLA_JEJAK = [
     re.compile(r"\b(?:narasi\s+)?diterjemahkan\s+(?:ke\s+)?(?:dalam\s+)?bahasa\s+indonesia", re.IGNORECASE),
     # "Terjemahan:", "(terjemahan)", "Terjemahan Narasi:"
     re.compile(r"\bterjemahan(?:\s+narasi)?\b", re.IGNORECASE),
-    # "NARASI DALAM GAMBAR:"
-    re.compile(r"\bnarasi dalam gambar\b", re.IGNORECASE),
+    # --- Tambahan M7: sisa tulisan pemeriksa fakta yang ketahuan dari koefisien LogReg ---
+    # Label buatan pemeriksa fakta sebelum mengutip hoaks:
+    # "Narasi:", "narasinya:", "Narasi 1 (Nama Akun):"
+    #   (?:\s+\d+)?               = boleh ada nomor, mis. "Narasi 1"
+    #   (?:\s*\([^)\n]{0,60}\))?  = boleh ada nama dalam kurung (maks 60 karakter, nggak boleh lewat baris)
+    re.compile(r"\bnarasi(?:nya)?(?:\s+\d+)?(?:\s*\([^)\n]{0,60}\))?\s*:", re.IGNORECASE),
+    # "Narasi dalam gambar", "Narasi pada video", "Narasi di dalam foto", "Narasi pada judul",
+    # "Narasi judul artikel", "Narasi pada thumbnails", "Narasi pada postingan"
+    #   (?:(?:di\s+)?(?:dalam|pada|di)\s+)? = kata depan boleh ada, boleh nggak
+    re.compile(
+        r"\bnarasi\s+(?:(?:di\s+)?(?:dalam|pada|di)\s+)?"
+        r"(?:gambar|foto|video|poster|unggahan|postingan|judul(?:\s+artikel)?|thumbnails?)\b",
+        re.IGNORECASE,
+    ),
+    # Catatan sambungan: "narasi dilanjutkan ...", "narasi lanjutan ...", "lanjutan narasi ..."
+    re.compile(r"\b(?:narasi\s+(?:dilanjutkan|dilanjut|lanjutan|disambung)|lanjutan\s+narasi)\b", re.IGNORECASE),
+    # "... setelah (bagian) referensi", "di bagian referensi", "pada referensi"
+    re.compile(r"\b(?:setelah|di|pada)\s+(?:bagian\s+)?referensi\b", re.IGNORECASE),
+    # "Berikut kutipan narasinya", "Berikut narasinya"
+    re.compile(r"\bberikut\s+(?:kutipan\s+)?narasi(?:nya)?\b", re.IGNORECASE),
+    # "REFERENSI: (1) https://..." -> daftar rujukan pemeriksa fakta, buang sampai akhir teks
+    re.compile(r"\breferensi\s*:.*", re.IGNORECASE | re.DOTALL),
+    re.compile(r"\bselanjutnya setelah referensi\b", re.IGNORECASE),
+    # "Sumber hasut:", "Sumber: Youtube", "Hasut serupa lainnya:"
+    re.compile(
+        r"\bsumber(?:\s+(?:hasut|hoax|hoaks))?\s*:\s*(?:youtube|facebook|twitter|instagram|tiktok|whatsapp)?",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\bhasut serupa lainnya\b", re.IGNORECASE),
+    # "diposting akun Facebook X": di teks hoaks ini tulisan pemeriksa fakta, bukan si penyebar.
+    # Wartawan juga kadang menulisnya (~4% berita valid), tapi yang hilang cuma 2 kata. Harga kecil, diterima.
+    re.compile(r"\bakun\s+(?:facebook|fb|twitter|instagram|ig|tiktok|youtube)\b", re.IGNORECASE),
 ]
 
 # =====================================================================
@@ -176,6 +207,7 @@ def muat_split_bersih(nama: str, buang_jejak: bool = True) -> pd.DataFrame:
 TOKEN_JEJAK = [
     "cnn", "kompas", "tempo", "advertisement", "scroll", "resume", "gambas",
     "baca", "lihat", "terjemahan", "diterjemahkan", "penjelasan", "www", "http", "permalink", "fafhh",
+    "narasi", "referensi", "hasut",
 ]
 
 

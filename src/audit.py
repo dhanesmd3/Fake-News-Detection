@@ -165,11 +165,13 @@ def main() -> None:
     print(f"Tersimpan: {(OUT_DIR / 'kesalahan_val.csv').relative_to(ROOT)}")
 
     if args.catat:
+        # Versi "jejak TIDAK dibuang" nggak dicatat ulang: hasilnya nggak terpengaruh perubahan POLA_JEJAK
+        # (sudah tercatat di results.md sebelumnya).
         catat_ke_results([
-            {"model": "TF-IDF + LogReg", "parameter": deskripsi, **skor_asli,
-             "catatan": "M7 eksperimen: jejak sumber TIDAK dibuang (buang_jejak=False)"},
+            {"model": "TF-IDF + LogReg", "parameter": deskripsi, **skor_buang,
+             "catatan": "M7: buang_jejak=True + pola pemeriksa fakta tambahan (narasi/referensi/sumber/akun)"},
             {"model": "LogReg cuma panjang teks", "parameter": "1 fitur: log(1+jumlah kata)", **skor_panjang,
-             "catatan": "M7 uji shortcut panjang"},
+             "catatan": "M7 uji shortcut panjang, setelah pola jejak tambahan"},
         ])
 
 

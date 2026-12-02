@@ -122,6 +122,25 @@ Semua prediksi salah model utama di val: **18 FN** (hoaks lolos) dan **10 FP** (
 
 **Polanya konsisten dengan audit:** model gagal tepat di kasus yang **tidak cocok dengan shortcut-nya**, yaitu hoaks yang panjang & formal, dan berita yang pendek atau non-politik. Sayangnya, hoaks yang ditulis meniru berita itulah yang paling berbahaya di dunia nyata.
 
+## Hasil final di test set (M8)
+
+Model final **dipilih sebelum test dibuka**, berdasarkan CV & val: TF-IDF + LogReg (C=10, ngram 1–2, min_df=5, tanpa stopword removal, jejak sumber dibuang, ambang 0,5). Semua model dilatih ulang di **train + val** (22.994 dok), lalu dinilai **sekali** di test (4.058 dok: 3.142 valid, 916 hoaks). Script: `src/final.py`. Script ini menolak jalan dua kali.
+
+![Confusion matrix test](reports/figures/confusion_matrix_test.png)
+
+| Model | Accuracy | Precision hoaks | Recall hoaks | F1 hoaks | ROC-AUC | FP | FN |
+|---|---|---|---|---|---|---|---|
+| Dummy | 0,774 | 0 | 0 | 0 | 0,500 | 0 | 916 |
+| Cuma panjang teks (1 fitur) | 0,969 | 0,966 | 0,895 | 0,929 | 0,987 | 29 | 96 |
+| TF-IDF + Naive Bayes (alpha 0,03) | 0,955 | 0,989 | 0,809 | 0,890 | 0,997 | 8 | 175 |
+| **TF-IDF + LogReg (model final v1)** | **0,995** | **0,998** | **0,980** | **0,989** | **0,999** | **2** | **18** |
+
+**Val vs test (model final):** F1 0,985 → 0,989, recall 0,980 → 0,980. Skor test **nggak turun**, artinya pemilihan model di val/CV nggak "kebablasan" menyesuaikan diri ke val. Naiknya sedikit wajar karena model final dilatih dengan data lebih banyak (train + val).
+
+**Temuan M7 juga terbukti di test:** model yang cuma tahu panjang teks tetap dapat F1 0,929. Jadi kesimpulan audit berlaku juga di data yang belum pernah dilihat: angka 98–99% ini **sebagian besar** datang dari shortcut panjang & gaya, dan baru berlaku untuk data yang **mirip dataset ini** (portal berita besar vs unggahan medsos yang dicek Turnbackhoax).
+
+Angka ini jadi **patokan untuk v2 (LLM + RAG)**. Prediksi per dokumen disimpan di `reports/final/prediksi_test.csv` supaya v2 bisa dibandingkan di **id test yang sama**. Model tersimpan di `models/logreg_final_v1.joblib` (tidak di-commit). Teks input harus dibersihkan dulu dengan `bersihkan_teks(teks, buang_jejak=True)`.
+
 ## Cara menjalankan
 
 ```bash

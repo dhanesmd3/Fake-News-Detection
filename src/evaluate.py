@@ -95,7 +95,8 @@ def cetak_laporan(nama: str, y, pred, proba) -> None:
 # =====================================================================
 # 3. GAMBAR: CONFUSION MATRIX
 # =====================================================================
-def plot_confusion(hasil: dict, y, path: Path) -> None:
+def plot_confusion(hasil: dict, y, path: Path,
+                   judul: str = "Confusion matrix di val set (ambang 0,5)") -> None:
     """Satu panel per model. Warna = % dari baris (label asli), biar kelas kecil (hoaks) tetap kelihatan."""
     nama_sel = [["TN · benar", "FP · valid dituduh hoaks"],
                 ["FN · hoaks lolos", "TP · hoaks ketangkap"]]
@@ -130,7 +131,7 @@ def plot_confusion(hasil: dict, y, path: Path) -> None:
         for spine in ax.spines.values():
             spine.set_visible(False)
 
-    fig.suptitle("Confusion matrix di val set (ambang 0,5)", fontweight="bold", fontsize=12, x=0.01, ha="left")
+    fig.suptitle(judul, fontweight="bold", fontsize=12, x=0.01, ha="left")
     fig.tight_layout()
     # bbox_inches="tight" = potong/longgarkan tepi gambar otomatis biar label sumbu nggak kepotong
     fig.savefig(path, dpi=150, bbox_inches="tight")

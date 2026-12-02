@@ -17,4 +17,17 @@ Precision, Recall, dan F1 dihitung untuk kelas **hoaks (label 1)**.
 
 ## Hasil final v1 (test set, dipakai SEKALI)
 
-_(belum ada, diisi di M8)_
+Dievaluasi **2026-12-01**. Semua model dilatih ulang di **train + val** (22.994 dok), lalu dinilai **sekali** di test (4.058 dok: 3.142 valid, 916 hoaks). Ambang 0,5. Preprocessing `buang_jejak=True` (sidik `preprocess.py`: `17a016d5`).
+
+**Model final v1: TF-IDF + LogReg** (C=10.0; max_features=-; min_df=5; ngram_range=(1, 2); stop_words=-). Dipilih berdasarkan CV & val (baris 4 & 8) **sebelum** test dibuka.
+
+| Model | Parameter | Accuracy | Precision | Recall | F1 | ROC-AUC | TN | FP | FN | TP |
+|-------|-----------|----------|-----------|--------|----|---------|----|----|----|----|
+| Dummy | strategy=most_frequent | 0.7743 | 0.0000 | 0.0000 | 0.0000 | 0.5000 | 3142 | 0 | 916 | 0 |
+| TF-IDF + Naive Bayes | alpha=0.03 | 0.9549 | 0.9893 | 0.8090 | 0.8901 | 0.9965 | 3134 | 8 | 175 | 741 |
+| **TF-IDF + LogReg** | C=10.0; max_features=-; min_df=5; ngram_range=(1, 2); stop_words=- | 0.9951 | 0.9978 | 0.9803 | **0.9890** | 0.9990 | 3140 | 2 | 18 | 898 |
+| LogReg cuma panjang teks | 1 fitur: log(1+jumlah kata) | 0.9692 | 0.9658 | 0.8952 | 0.9292 | 0.9873 | 3113 | 29 | 96 | 820 |
+
+F1 model final: val 0.9846 (dilatih di train) → test 0.9890 (selisih +0.0044).
+
+Prediksi per dokumen (id, label, peluang hoaks): `reports/final/prediksi_test.csv`. **Angka di atas jadi patokan untuk v2 (LLM + RAG) di id test yang sama.**

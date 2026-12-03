@@ -14,6 +14,8 @@ Precision, Recall, dan F1 dihitung untuk kelas **hoaks (label 1)**.
 | 7 | 2026-11-20 | LogReg cuma panjang teks | 1 fitur: log(1+jumlah kata) | 0.9699 | 0.9760 | 0.8886 | 0.9303 | 0.9748 | M7 uji shortcut panjang |
 | 8 | 2026-11-20 | TF-IDF + LogReg | C=10.0; max_features=-; min_df=5; ngram_range=(1, 2); stop_words=- | 0.9931 | 0.9890 | 0.9803 | 0.9846 | 0.9983 | M7: buang_jejak=True + pola pemeriksa fakta tambahan (narasi/referensi/sumber/akun) |
 | 9 | 2026-11-20 | LogReg cuma panjang teks | 1 fitur: log(1+jumlah kata) | 0.9702 | 0.9760 | 0.8897 | 0.9309 | 0.9766 | M7 uji shortcut panjang, setelah pola jejak tambahan |
+| 10 | 2026-12-03 | LogReg scratch (NumPy) | TF-IDF ngram (1,2), min_df=5, max_features=5000; C=10.0; lr=40.0; epoch=3000 | 0.9948 | 0.9923 | 0.9847 | 0.9885 | 0.9988 | M9 gradient descent, korelasi bobot vs sklearn 0.990 |
+| 11 | 2026-12-03 | LogReg scikit-learn | TF-IDF ngram (1,2), min_df=5, max_features=5000; C=10.0; lbfgs | 0.9946 | 0.9923 | 0.9836 | 0.9879 | 0.9987 | M9 pembanding scratch (fitur sama) |
 
 ## Hasil final v1 (test set, dipakai SEKALI)
 

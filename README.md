@@ -141,6 +141,21 @@ Model final **dipilih sebelum test dibuka**, berdasarkan CV & val: TF-IDF + LogR
 
 Angka ini jadi **patokan untuk v2 (LLM + RAG)**. Prediksi per dokumen disimpan di `reports/final/prediksi_test.csv` supaya v2 bisa dibandingkan di **id test yang sama**. Model tersimpan di `models/logreg_final_v1.joblib` (tidak di-commit). Teks input harus dibersihkan dulu dengan `bersihkan_teks(teks, buang_jejak=True)`.
 
+## Bonus: Logistic Regression dari nol (M9)
+
+`src/logreg_scratch.py` berisi Logistic Regression yang ditulis sendiri pakai NumPy: sigmoid, binary cross-entropy, gradien (dicek dengan turunan numerik), gradient descent, dan regularisasi L2 yang disamakan dengan `C` scikit-learn (λ = 1 / (C·n)). Fiturnya TF-IDF 5.000 kata (ngram 1–2, min_df 5), dengan C=10, learning rate 40, dan 3.000 epoch. Model ini dinilai di **val** saja, karena test sudah dipakai di M8.
+
+![LogReg scratch](reports/figures/logreg_scratch.png)
+
+| Di val (fitur sama) | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|
+| Scratch (gradient descent, 3.000 epoch, ~100 detik) | 0,995 | 0,992 | 0,985 | 0,989 | 0,999 |
+| scikit-learn (lbfgs, 23 iterasi, ~1 detik) | 0,995 | 0,992 | 0,984 | 0,988 | 0,999 |
+
+- **Hampir identik:** 99,8% tebakan di val sama persis. Korelasi bobot 5.000 kata = 0,990. Kata favorit juga hampir sama (top 20 hoaks: 16/20 sama, top 20 valid: 19/20 sama).
+- **Kenapa nggak 100% sama?** Dua-duanya **berhenti sebelum benar-benar sampai di titik terendah** loss. Nilai objektif (BCE + L2) di train: scratch 0,02859, sklearn default 0,02991 (berhenti karena perbaikannya sudah < `tol=1e-4`), dan titik terendah sebenarnya 0,02816 (sklearn dengan `tol=1e-8`). Karena lembahnya landai, banyak kombinasi bobot yang loss-nya hampir sama, jadi bobotnya bisa beda sedikit walau tebakannya hampir sama. Selain itu, cara melangkahnya juga beda: gradient descent cuma pakai arah turunan pertama dengan langkah tetap, sedangkan lbfgs juga memperkirakan "kelengkungan" lembah. Makanya lbfgs butuh 23 iterasi, sedangkan GD butuh 3.000.
+- **Zig-zag di awal grafik loss:** learning rate 40 aman untuk bobot kata, tapi **kebesaran untuk intercept**. Batas aman intercept ±8, karena "fitur"-nya bernilai 1 di semua dokumen. Akibatnya, di ±50 epoch pertama intercept meloncat bolak-balik melewati lembah. Begitu peluang mulai yakin (dekat 0/1), lembahnya jadi lebih landai dan langkahnya stabil lagi.
+
 ## Cara menjalankan
 
 ```bash

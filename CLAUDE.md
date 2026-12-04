@@ -74,7 +74,7 @@ Centang `[x]` kalau selesai. Claude Code: perbarui checklist ini saat pemilik me
 
 ### M1: Pilih dataset + EDA
 - [x] Pilih dataset. Kandidat: dataset hoaks berbahasa Indonesia dari Kaggle (cari "indonesian hoax" / "berita hoaks"), atau dataset Inggris seperti LIAR / ISOT.
-- [ ] Cek dan catat di README: jumlah data, distribusi label (seimbang atau tidak?), bahasa, kolom apa saja, sumber, lisensi _(sisa: link + lisensi Kaggle)_
+- [x] Cek dan catat di README: jumlah data, distribusi label (seimbang atau tidak?), bahasa, kolom apa saja, sumber, lisensi
 - [x] EDA: distribusi panjang teks per label, jumlah duplikat, kata yang paling sering per label
 - [x] **Cari "jejak sumber"**: string yang muncul hampir hanya di satu label (nama media, "(Reuters)", tag "[HOAKS]", pola URL, format tanggal). Ini calon kebocoran (lihat M7).
 
@@ -120,8 +120,8 @@ Centang `[x]` kalau selesai. Claude Code: perbarui checklist ini saat pemilik me
 - [x] Bandingkan akurasi & koefisien dengan `LogisticRegression` scikit-learn. Seberapa mirip? Kenapa bisa beda?
 
 ### M10: Finishing
-- [ ] `src/predict.py`: `python src/predict.py "teks berita..."` → label + probabilitas
-- [ ] README lengkap (lihat template di bawah)
+- [x] `src/predict.py`: `python src/predict.py "teks berita..."` → label + probabilitas
+- [x] README lengkap (lihat template di bawah)
 - [ ] Push ke GitHub (cek `git status`: data mentah dan file model besar tidak ikut)
 
 ## Template README (isi di akhir)
@@ -138,9 +138,9 @@ Centang `[x]` kalau selesai. Claude Code: perbarui checklist ini saat pemilik me
 
 ## Definition of done
 
-- [ ] Semua milestone M0–M8 selesai (M9 bonus) _(sisa: link + lisensi Kaggle di README, M1)_
+- [x] Semua milestone M0–M8 selesai (M9 bonus)
 - [x] Test set hanya dipakai sekali, dan hasilnya tercatat
-- [ ] Ada analisis kebocoran/shortcut yang jujur di README
+- [x] Ada analisis kebocoran/shortcut yang jujur di README
 - [ ] Pemilik bisa menjelaskan tanpa contekan: kenapa TF-IDF di-fit di train saja, arti tiap angka di confusion matrix, dan apa yang dilakukan parameter `C`
 
 ## Catatan progres
@@ -158,3 +158,4 @@ Centang `[x]` kalau selesai. Claude Code: perbarui checklist ini saat pemilik me
 - **2026-11-20 (lanjutan)**: Pemilik memilih menambahkan pola. `POLA_JEJAK` ditambah: label "Narasi:"/"Narasi 1 (akun):", "narasi dalam/pada gambar|foto|video|judul|thumbnail|postingan", "narasi dilanjutkan/lanjutan", "setelah/di bagian referensi", "REFERENSI: …" (potong sampai akhir), "Sumber hasut:/Sumber: Youtube", "hasut serupa lainnya", "akun facebook/twitter/…", "Penjelasan Lengkap:". Hasil: referensi di hoaks 4,8%→0%, narasi 8,6%→2,2%; referensi/sumber/akun facebook hilang dari top 20. Model utama (params M6, preprocessing baru) val: acc 0,9931, P 0,9890, R 0,9803, F1 0,9846, AUC 0,9983 (FN 18, FP 10). Panjang-saja F1 0,9309. Error baru: 1 FN hoaks berbahasa Serbia (Cyrillic dihapus total oleh langkah non-huruf → keterbatasan), 1 FP artikel cek fakta Kompas. README M7 diperbarui. Tuning M6 **tidak** diulang (param dianggap tetap layak). Baris 8–9 di results.md. Berikutnya: M8.
 - **2026-12-01**: M8 selesai. `src/final.py` (ditulis Claude atas permintaan): model final = TF-IDF + LogReg param M6 (dari `terbaik.json`), buang_jejak=True, ambang 0,5, dipilih dari val/CV sebelum test dibuka. Dilatih ulang di train+val (22.994 dok), dinilai **sekali** di test (4.058). **Hasil final v1 (test): acc 0,9951, P 0,9978, R 0,9803, F1 0,9890, AUC 0,9990 (TN 3140, FP 2, FN 18, TP 898).** Val→test F1 0,9846→0,9890 (nggak turun). Pembanding di test: NB alpha 0,03 F1 0,8901; panjang-saja F1 0,9292 (shortcut M7 terbukti juga di test); Dummy acc 0,7743. Output: `reports/final/hasil_test.json`, `prediksi_test.csv` (per id, untuk dibandingkan dengan v2), `confusion_matrix_test.png`, `roc_curve_test.png`, `models/logreg_final_v1.joblib` (3,5 MB, paket dict: pipeline + metadata; `stop_words_` TF-IDF dihapus biar kecil; input harus `bersihkan_teks(..., buang_jejak=True)` dulu). Pengaman: `final.py` menolak jalan lagi kalau `hasil_test.json` sudah ada (kecuali `--force`, cuma untuk bikin ulang file dengan model yang sama). **Test set sudah terpakai: jangan ubah model lalu nilai ulang di test.** Berikutnya: M9 (bonus logreg scratch) atau M10 (predict.py, README, push).
 - **2026-12-03**: M9 selesai. `src/logreg_scratch.py` (ditulis Claude atas permintaan): fungsi `sigmoid`, `bce_dari_skor` (pakai `logaddexp`, stabil), `gradien` (X^T(p−y)/n + λw; intercept tidak direm), `objektif`, `cek_gradien` (vs turunan numerik, selisih 1e-10), kelas `LogRegScratch(lr, epoch, C)` dengan λ = 1/(C·n) supaya setara sklearn. Fitur TF-IDF ngram (1,2), min_df 5, max_features 5000, fit di train, nilai di **val** (test tidak disentuh). C=10, lr=40 (batas teori ~61 untuk bobot), 3000 epoch, ~100 detik. Val: scratch F1 0,9885 vs sklearn 0,9879; 99,83% tebakan sama; korelasi bobot 0,990; top 20 hoaks 16/20 & valid 19/20 sama. Objektif train: scratch 0,02859, sklearn default (23 iterasi, tol 1e-4) 0,02991, sklearn tol 1e-8 0,02816 → dua-duanya belum di titik terendah, sklearn default malah berhenti lebih dulu. Zig-zag loss di ~50 epoch awal: lr 40 kebesaran untuk intercept (batas ~8). Output: `reports/figures/logreg_scratch.png`, `reports/m9/koefisien_scratch_vs_sklearn.csv`, baris 10–11 results.md. Catatan: 5000 fitur di val F1 0,9885 sedikit > model final semua fitur (0,9846, beda ~beberapa dokumen) → tidak mengubah model final (test sudah dipakai). Berikutnya: M10 (predict.py, README lengkap, push) + sisa M1 (link & lisensi Kaggle).
+- **2026-12-04**: M10 (sebagian, tinggal push oleh pemilik). Sumber dataset dikonfirmasi: Kaggle "Indonesian Fact and Hoax Political News" (`linkgish`, M Razif Rizqullah, v8, update 2023-04-20; total 105.988.818 byte = persis isi `archive (1).zip`); lisensi **MIT** (di deskripsi; kolom Kaggle "Other"). Link `ireddragonicy/indonesian-hoax-news-dataset` = dataset Komdigi (tidak dipakai v1). `src/predict.py` (ditulis Claude atas permintaan): muat paket joblib → `bersihkan_teks(buang_jejak=True)` → label + peluang hoaks + "kata pendorong" (TF-IDF × bobot) + peringatan teks kosong (non-Latin) & ragu-ragu (0,2–0,8) + disclaimer gaya≠fakta; opsi `--file`, `--top`. Contoh hoaks bansos bergaya wartawan → VALID 14% (demo keterbatasan, dipakai di README). README ditulis ulang mengikuti template 9 bagian (+ bonus M9, struktur folder). Notebook 02/03 di struktur target tidak dibuat (diganti script `train/evaluate/audit.py`). Berikutnya: pemilik commit & push, cek `git status`; DoD terakhir = pemilik bisa menjelaskan TF-IDF fit di train, confusion matrix, dan C tanpa contekan.
